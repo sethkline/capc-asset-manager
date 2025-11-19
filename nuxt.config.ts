@@ -7,37 +7,14 @@ export default defineNuxtConfig({
 
   primevue: {
     options: {
-      theme: 'lara-light-blue',
-      ripple: true
-    },
-    components: {
-      include: [
-        'Button',
-        'FileUpload',
-        'DataTable',
-        'Dialog',
-        'InputText',
-        'Dropdown',
-        'Calendar',
-        'Chip',
-        'Tag',
-        'Card',
-        'Toast',
-        'ConfirmDialog',
-        'ProgressBar',
-        'Galleria',
-        'Textarea',
-        'Checkbox',
-        'MultiSelect',
-        'Chips',
-        'Paginator',
-        'Column'
-      ]
+      ripple: true,
+      theme: {
+        preset: 'Aura'
+      }
     }
   },
 
   css: [
-    'primevue/resources/themes/lara-light-blue/theme.css',
     'primeicons/primeicons.css'
   ],
 
