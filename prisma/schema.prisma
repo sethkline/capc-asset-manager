@@ -1,0 +1,93 @@
+// Prisma schema for Media Management Server
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  displayName String
+  description String?
+  icon        String?
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  media       Media[]
+
+  @@index([name])
+}
+
+model Media {
+  id              String   @id @default(uuid())
+  filename        String
+  originalName    String
+  description     String
+  uploadDate      DateTime @default(now())
+
+  // File metadata
+  fileSize        Int
+  mimeType        String
+  width           Int
+  height          Int
+  orientation     String
+
+  // S3 keys
+  s3KeyOriginal   String
+  s3KeyStandard   String
+  s3KeyThumbnail  String
+
+  // CDN URLs
+  urlOriginal     String
+  urlStandard     String
+  urlThumbnail    String
+
+  // Relationships
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  uploadedById    String?
+  uploadedBy      User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  tags            MediaTag[]
+
+  @@index([categoryId])
+  @@index([uploadDate])
+}
+
+model Tag {
+  id      String     @id @default(uuid())
+  name    String     @unique
+  type    String     @default("custom") // "people", "location", "custom"
+
+  media   MediaTag[]
+
+  @@index([name])
+}
+
+model MediaTag {
+  mediaId String
+  tagId   String
+
+  media   Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, tagId])
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String?
+  role         String   @default("uploader") // "admin", "uploader", "viewer"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  media        Media[]
+}
