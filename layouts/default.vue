@@ -32,6 +32,9 @@
         <slot />
       </main>
     </div>
+
+    <!-- Global Toast -->
+    <Toast />
   </div>
 </template>
 
